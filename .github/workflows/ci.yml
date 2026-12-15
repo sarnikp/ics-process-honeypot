@@ -23,6 +23,16 @@ jobs:
       - run: ruff check . && ruff format --check .
       - run: pytest -q
 
+  attack-ids:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Technique ids exist and are not revoked in ATT&CK for ICS
+        run: PYTHONPATH=. python tools/check_attack_ids.py
+
   docker:
     runs-on: ubuntu-latest
     needs: test

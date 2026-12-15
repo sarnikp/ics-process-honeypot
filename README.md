@@ -25,7 +25,7 @@ the whole chain, from discovery through to the physical consequence, as structur
   17 (report server id) and 43/14 (read device identification) with correct exception responses.
 - **ECS-shaped JSON logs**: one line per event, with `source.*`, `network.*`, `modbus.*` and `threat.*` fields, ready for
   Elastic, OpenSearch, Splunk or `jq`. Writes include a snapshot of the process right after the change.
-- **ATT&CK for ICS tagging**: per-request tags (e.g. T0855, T0836, T0858, T0878) and behavioural tags raised once per
+- **ATT&CK for ICS tagging**: per-request tags (e.g. T1692.001, T0836, T0858, T0878) and behavioural tags raised once per
   session (T0861 point sweeps, T0801 polling, T0846 unit-id sweeps, T0806 brute-force I/O, T0814 floods).
 - **Consequence detection**: when the plant enters an unsafe state (overflow, interlock bypassed above HH, motor
   over-temperature), the honeypot raises an Impact alert (T0831, T0880, T0879) attributed to the session that last
@@ -66,7 +66,7 @@ Summarise a log per source:
 ```
 $ python tools/summarize.py events.jsonl
 source                                    sess   reqs writes  techniques / consequences
-192.0.2.45                                   1    101      6  T0801 T0831 T0836 T0838 T0855 T0858 T0861 T0878 T0879 T0880 T0888  tank_overflow
+192.0.2.45                                   1    101      6  T0801 T0831 T0836 T0838 T0858 T0861 T0878 T0879 T0880 T0888 T1692.001  tank_overflow
 ```
 
 ## Example event
@@ -81,8 +81,8 @@ source                                    sess   reqs writes  techniques / conse
   "modbus": {"unit_id": 1, "function_code": 5, "table": "coil", "address": 3,
              "write_values": [0], "points": ["interlock_enable"]},
   "threat": {"framework": "MITRE ATT&CK for ICS",
-             "technique": {"id": ["T0855", "T0878"], "name": ["Unauthorized Command Message", "Alarm Suppression"]},
-             "tactic": {"name": ["Impair Process Control", "Inhibit Response Function"]}},
+             "technique": {"id": ["T0878", "T1692.001"], "name": ["Alarm Suppression", "Unauthorized Message: Command Message"]},
+             "tactic": {"name": ["Evasion", "Impair Process Control", "Inhibit Response Function"]}},
   "ics_honeypot": {"session_id": "beb7622fcc064e43", "process_after_write": {"level_mm": 2811.3, "...": "..."}}
 }
 ```

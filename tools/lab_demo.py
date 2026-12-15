@@ -55,7 +55,7 @@ def main() -> None:
         c.write_coil(3, False)  # T0878 Alarm Suppression (interlock bypass)
         c.write_register(4, 5500)  # T0838 Modify Alarm Settings
         c.write_register(5, 0)  # T0836 Modify Parameter
-        c.write_coil(0, True)  # T0855 Unauthorized Command Message
+        c.write_coil(0, True)  # T1692.001 Unauthorized Message: Command Message
         c.write_coil(1, True)
         end = time.time() + a.wait
         while time.time() < end:

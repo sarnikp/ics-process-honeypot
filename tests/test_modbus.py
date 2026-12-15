@@ -90,7 +90,7 @@ def test_write_changes_process_and_is_tagged(honeypot):
     assert hp.plant.sp.hh_trip_mm == 4900
     evs = events()
     tags = techniques(evs)
-    assert {"T0855", "T0858", "T0878", "T0838", "T0836"} <= tags
+    assert {"T1692.001", "T0858", "T0878", "T0838", "T0836"} <= tags
     w = next(e for e in evs if e["event"]["action"] == "modbus_write_single_coil")
     assert w["event"]["kind"] == "alert"
     assert "process_after_write" in w["ics_honeypot"]

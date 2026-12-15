@@ -12,24 +12,27 @@ import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
-TECHNIQUES: dict[str, tuple[str, str]] = {
-    # id: (name, tactic)
-    "T0846": ("Remote System Discovery", "Discovery"),
-    "T0888": ("Remote System Information Discovery", "Discovery"),
-    "T0861": ("Point & Tag Identification", "Collection"),
-    "T0801": ("Monitor Process State", "Collection"),
-    "T0868": ("Detect Operating Mode", "Collection"),
-    "T0855": ("Unauthorized Command Message", "Impair Process Control"),
-    "T0836": ("Modify Parameter", "Impair Process Control"),
-    "T0806": ("Brute Force I/O", "Impair Process Control"),
-    "T0858": ("Change Operating Mode", "Execution"),
-    "T0838": ("Modify Alarm Settings", "Inhibit Response Function"),
-    "T0878": ("Alarm Suppression", "Inhibit Response Function"),
-    "T0816": ("Device Restart/Shutdown", "Inhibit Response Function"),
-    "T0814": ("Denial of Service", "Inhibit Response Function"),
-    "T0831": ("Manipulation of Control", "Impact"),
-    "T0880": ("Loss of Safety", "Impact"),
-    "T0879": ("Damage to Property", "Impact"),
+# Checked against ATT&CK for ICS v20.1 (mitre/cti ics-attack.json). v20 revoked
+# T0855 "Unauthorized Command Message" in favour of T1692.001. Run
+# tools/check_attack_ids.py to re-validate against the live bundle.
+TECHNIQUES: dict[str, tuple[str, tuple[str, ...]]] = {
+    # id: (name, tactics)
+    "T0846": ("Remote System Discovery", ("Discovery",)),
+    "T0888": ("Remote System Information Discovery", ("Discovery",)),
+    "T0861": ("Point & Tag Identification", ("Collection",)),
+    "T0801": ("Monitor Process State", ("Collection",)),
+    "T0868": ("Detect Operating Mode", ("Collection",)),
+    "T1692.001": ("Unauthorized Message: Command Message", ("Impair Process Control", "Evasion")),
+    "T0836": ("Modify Parameter", ("Impair Process Control",)),
+    "T0806": ("Brute Force I/O", ("Impair Process Control",)),
+    "T0858": ("Change Operating Mode", ("Execution", "Evasion")),
+    "T0838": ("Modify Alarm Settings", ("Inhibit Response Function",)),
+    "T0878": ("Alarm Suppression", ("Inhibit Response Function",)),
+    "T0816": ("Device Restart/Shutdown", ("Inhibit Response Function",)),
+    "T0814": ("Denial of Service", ("Inhibit Response Function",)),
+    "T0831": ("Manipulation of Control", ("Impact",)),
+    "T0880": ("Loss of Safety", ("Impact",)),
+    "T0879": ("Damage to Property", ("Impact",)),
 }
 
 
@@ -43,9 +46,9 @@ def threat_block(ids: list[str]) -> dict | None:
         "technique": {
             "id": ids,
             "name": [TECHNIQUES[i][0] for i in ids],
-            "reference": [f"https://attack.mitre.org/techniques/{i}/" for i in ids],
+            "reference": [f"https://attack.mitre.org/techniques/{i.replace('.', '/')}/" for i in ids],
         },
-        "tactic": {"name": sorted({TECHNIQUES[i][1] for i in ids})},
+        "tactic": {"name": sorted({t for i in ids for t in TECHNIQUES[i][1]})},
     }
 
 
@@ -123,7 +126,7 @@ class SessionTracker:
         """Per-request tags for a write. `categories` are register categories touched."""
         now = now if now is not None else time.monotonic()
         self.writes += 1
-        tags = ["T0855"]
+        tags = ["T1692.001"]
         if "setpoint" in categories:
             tags.append("T0836")
         if "alarm_setting" in categories:
