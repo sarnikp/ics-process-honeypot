@@ -1,0 +1,48 @@
+# ics-process-honeypot configuration. Every key is optional.
+# Environment overrides: HONEYPOT_BIND, HONEYPOT_PORT, HONEYPOT_LOG,
+# HONEYPOT_DASHBOARD (true/false), HONEYPOT_DASHBOARD_BIND.
+
+[server]
+bind = "0.0.0.0"
+port = 5020                  # publish as 502 on the host (see docker-compose.yml)
+unit_ids = [1, 255]          # other unit ids get exception 0x0B
+idle_timeout_s = 300
+max_sessions = 64
+extra_holding_registers = 32 # zeroed scratch registers after the mapped setpoints
+
+[identity]                   # answered to FC 43/14 and FC 17. Fictional by default.
+vendor = "Northbridge Automation"
+product_code = "NB-200"
+revision = "V3.2.7"
+vendor_url = "http://www.example.com"
+product_name = "NB-200 Pump Station Controller"
+model_name = "NB-200-ETH"
+user_app_name = "BOOSTER_STN_04"
+
+[process]
+tick_s = 0.1
+tank_area_m2 = 8.0
+tank_height_m = 5.0
+pump_max_flow_m3s = 0.040
+diurnal_amplitude = 0.25
+sensor_noise = true
+
+[detection]                  # thresholds for behavioural ATT&CK tags
+tag_sweep_points = 20
+poll_repeats = 10
+unit_id_sweep = 3
+brute_force_writes = 5
+brute_force_window_s = 10.0
+flood_rps = 50
+malformed_frames = 5
+
+[logging]
+path = "/var/log/ics-honeypot/events.jsonl"
+stdout = true
+site = "lab"
+state_interval_s = 60        # periodic process_state snapshot, 0 to disable
+
+[dashboard]
+enabled = false
+bind = "127.0.0.1"
+port = 8080

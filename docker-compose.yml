@@ -1,0 +1,36 @@
+# Sensor deployment. Read docs/SAFE_DEPLOYMENT.md before exposing this anywhere.
+services:
+  honeypot:
+    build: .
+    image: ics-process-honeypot:latest
+    restart: unless-stopped
+    ports:
+      - "502:5020"                       # Modbus/TCP, attacker-facing
+      - "127.0.0.1:8080:8080"            # dashboard, operator only (needs HONEYPOT_DASHBOARD=true)
+    environment:
+      HONEYPOT_DASHBOARD: "false"
+      HONEYPOT_DASHBOARD_BIND: "0.0.0.0" # inside the container; published on host loopback above
+    volumes:
+      - honeypot-logs:/var/log/ics-honeypot
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    networks: [honeynet]
+
+networks:
+  honeynet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-icshoney  # stable name for egress firewall rules
+    ipam:
+      config:
+        - subnet: 172.31.250.0/28
+
+volumes:
+  honeypot-logs:

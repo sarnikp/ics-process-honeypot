@@ -1,0 +1,32 @@
+# Fully isolated lab: no published ports, no route out. The demo client talks
+# to the honeypot over an internal-only network and the dashboard is reachable
+# only from inside it (docker compose -f docker-compose.lab.yml exec ...).
+services:
+  honeypot:
+    build: .
+    environment:
+      HONEYPOT_DASHBOARD: "true"
+      HONEYPOT_DASHBOARD_BIND: "0.0.0.0"
+    volumes:
+      - lab-logs:/var/log/ics-honeypot
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [lab]
+
+  demo-client:
+    build: .
+    depends_on: [honeypot]
+    entrypoint: ["python", "/app/tools/lab_demo.py", "--host", "honeypot", "--port", "5020"]
+    volumes:
+      - ./tools:/app/tools:ro
+    read_only: true
+    cap_drop: [ALL]
+    networks: [lab]
+
+networks:
+  lab:
+    internal: true
+
+volumes:
+  lab-logs:

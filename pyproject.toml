@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ics-process-honeypot"
+version = "0.1.0"
+description = "Process-aware ICS honeypot: a simulated water booster station behind Modbus/TCP with ATT&CK for ICS tagged JSON logs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["ics", "ot", "scada", "honeypot", "modbus", "mitre-attack", "deception"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+ics-honeypot = "ics_honeypot.app:main"
+
+[tool.setuptools]
+packages = ["ics_honeypot"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"ics_honeypot/dashboard.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

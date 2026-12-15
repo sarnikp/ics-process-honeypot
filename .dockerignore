@@ -1,0 +1,6 @@
+.git
+.github
+tests
+lab-logs
+**/__pycache__
+*.jsonl
